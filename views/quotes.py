@@ -53,3 +53,18 @@ def create_quote():
     flash("Quote added successfully")
     url = url_for("quotes_app.details",quote_id=quote.id)
     return redirect(url)
+
+@quotes_app.route('/<int:quote_id>/delete',endpoint='delete',
+                  methods=['GET','POST'])
+def delete_quote(quote_id: int):
+    quote = Quote.query.get_or_404(indent=quote_id,
+                                   description='Quote details')
+    if request.method == 'GET':
+        return render_template("quote/delete",quote=quote)
+
+    flash("Quote deleted successfully")
+    db.session.delete(quote)
+    db.session.commit()
+    url = url_for("quotes_app.list")
+
+    return redirect(url)
