@@ -1,4 +1,6 @@
 from http import HTTPStatus
+from sqlite3 import IntegrityError
+
 from flask import (
 Blueprint,
 render_template,
@@ -33,4 +35,21 @@ def get_quote_by_id(quote_id:int):
 @quotes_app.route('/add',endpoint='add', methods=['POST',"GET"])
 def create_quote():
     form = QuoteForm()
-    if form.validate_on_submit():
+    template = "quotes/add.html"
+    if request.method == 'GET':
+        return render_template(template,form=form)
+
+    if not form.validate_on_submit():
+        return (render_template(template,form=form),
+                HTTPStatus.BAD_REQUEST)
+    quote = Quote(text=form.text.data,)
+    db.session.add(quote)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        raise BadRequest("Quote already exists")
+    except DatabaseError:
+        raise InternalServerError("Quote already exists")
+    flash("Quote added successfully")
+    url = url_for("quotes_app.details",quote_id=quote.id)
+    return redirect(url)
